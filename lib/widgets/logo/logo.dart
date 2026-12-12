@@ -145,11 +145,11 @@ class _LogoState extends State<Logo> with SingleTickerProviderStateMixin {
                         offset: kanaOffset,
                         child: Opacity(
                           opacity: kanaOpacity,
-                          child: Text(
-                            'あ',
-                            style: japaneseStyle.copyWith(
-                              color: colors.auroraBlobSky,
-                            ),
+                          child: ShaderMask(
+                            blendMode: BlendMode.srcIn,
+                            shaderCallback: (bounds) =>
+                                colors.gradTextCyan.createShader(bounds),
+                            child: Text('あ', style: japaneseStyle),
                           ),
                         ),
                       ),

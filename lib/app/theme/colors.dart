@@ -10,6 +10,9 @@ class AppColors {
   final Color borderStrong = const Color.fromRGBO(255, 255, 255, 0.28);
 
   final Color logoShadow = const Color(0xFF38bdf8);
+  final LinearGradient gradTextCyan = const LinearGradient(
+    colors: [Colors.cyan, Colors.blue],
+  );
 
   final Color auroraBgStart = const Color(0xFF1D0D45);
   final Color auroraBgMiddle = const Color(0xFF170A35);

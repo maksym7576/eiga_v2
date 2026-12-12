@@ -29,9 +29,15 @@ class MiniLogo extends StatelessWidget {
         ),
         Transform.translate(
           offset: Offset(0, size * 0.09),
-          child: Text(
-            'あ',
-            style: base.copyWith(color: context.colors.auroraBlobSky),
+          child: ShaderMask(
+            blendMode: BlendMode.srcIn,
+            shaderCallback: (r) => context.colors.gradTextCyan.createShader(r),
+            child: Text(
+              'あ',
+              style: base.copyWith(
+                color: context.colors.textPrimary,
+              ),
+            ),
           ),
         ),
       ],
