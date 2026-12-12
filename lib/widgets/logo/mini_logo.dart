@@ -1,7 +1,7 @@
 import 'package:eiga_v2/app/theme/app_typography.dart';
 import 'package:eiga_v2/app/theme/colors.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 
 class MiniLogo extends StatelessWidget {
   const MiniLogo({super.key, this.size = 40});
@@ -21,7 +21,7 @@ class MiniLogo extends StatelessWidget {
           style: base.copyWith(
             shadows: [
               Shadow(
-                color: context.colors.logoShadow.withOpacity(0.5),
+                color: context.colors.logoShadow.withValues(alpha: 0.5),
                 blurRadius: 30,
               ),
             ],
@@ -29,13 +29,9 @@ class MiniLogo extends StatelessWidget {
         ),
         Transform.translate(
           offset: Offset(0, size * 0.09),
-          child: ShaderMask(
-            blendMode: BlendMode.srcIn,
-            shaderCallback: (r) => context.colors.gradTextCyan.createShader(r),
-            child: Text(
-              'あ',
-              style: base.copyWith(color: context.colors.textPrimary),
-            ),
+          child: Text(
+            'あ',
+            style: base.copyWith(color: context.colors.auroraBlobSky),
           ),
         ),
       ],
