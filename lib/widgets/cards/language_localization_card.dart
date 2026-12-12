@@ -40,15 +40,7 @@ class LanguageLocalizationCard extends StatelessWidget {
             curve: AppTimings.snappyCurve,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             decoration: BoxDecoration(
-              gradient: isActive
-                  ? LinearGradient(
-                      colors: [
-                        colors.auroraBlobPurple.withValues(alpha: 0.8),
-                        colors.auroraBlobIndigo.withValues(alpha: 0.8),
-                      ],
-                    )
-                  : null,
-              color: isActive ? null : colors.surfaceGlass,
+              color: isActive ? colors.auroraBlobPurple : colors.surfaceGlass,
               borderRadius: BorderRadius.circular(16),
               border: Border.all(
                 color: isActive

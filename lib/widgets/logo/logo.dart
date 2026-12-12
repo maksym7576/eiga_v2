@@ -3,7 +3,7 @@ import 'dart:async';
 import 'package:eiga_v2/app/app_timings.dart';
 import 'package:eiga_v2/app/theme/app_typography.dart';
 import 'package:eiga_v2/app/theme/colors.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
 
 class Logo extends StatefulWidget {
   const Logo({
@@ -26,47 +26,58 @@ class Logo extends StatefulWidget {
 class _LogoState extends State<Logo> with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: AppTimings.logoTapSwap,
+    duration: const Duration(milliseconds: 320),
   );
 
-  Timer? _first;
-  Timer? _periodic;
+  Timer? _firstTimer;
+  Timer? _periodicTimer;
 
-  bool _kana = false;
-  bool _busy = false;
+  bool _isKana = false;
 
   @override
   void initState() {
     super.initState();
 
-    _first = Timer(widget.firstSwapDelay, () => _swap(true));
-    _periodic = Timer.periodic(widget.swapInterval,
-            (_) => _swap(!_kana));
+    _firstTimer = Timer(widget.firstSwapDelay, () {
+      _swap(true);
+      _startPeriodicTimer();
+    });
+  }
+
+  void _startPeriodicTimer() {
+    _periodicTimer?.cancel();
+    _periodicTimer = Timer.periodic(widget.swapInterval, (_) {
+      _swap(!_isKana);
+    });
   }
 
   @override
   void dispose() {
-    _first?.cancel();
-    _periodic?.cancel();
+    _firstTimer?.cancel();
+    _periodicTimer?.cancel();
     _controller.dispose();
     super.dispose();
   }
 
   Future<void> _swap(bool toKana) async {
-    if (_busy || !mounted) return;
-    _busy = true;
+    if (!mounted) return;
+    _isKana = toKana;
 
     if (MediaQuery.disableAnimationsOf(context)) {
-      setState(() => _kana = toKana);
-      _busy = false;
+      _controller.value = toKana ? 1.0 : 0.0;
       return;
     }
 
-    await _controller.animateTo(1, curve: Curves.easeOut);
-    if (!mounted) return;
+    if (toKana) {
+      await _controller.animateTo(1.0, curve: AppTimings.snappyCurve);
+    } else {
+      await _controller.animateTo(0.0, curve: AppTimings.snappyCurve);
+    }
+  }
 
-    setState(() => _kana = toKana);
-    _busy = false;
+  void _handleTap() {
+    _swap(!_isKana);
+    _startPeriodicTimer();
   }
 
   @override
@@ -74,58 +85,23 @@ class _LogoState extends State<Logo> with SingleTickerProviderStateMixin {
     final size = widget.size;
     final colors = context.colors;
 
-    final latin = AppTypography.logo.copyWith(
+    final latinStyle = AppTypography.logo.copyWith(
       fontSize: size,
-      height: 1,
+      height: 1.0,
       letterSpacing: -size * 0.02,
       color: colors.textPrimary,
       shadows: [
         Shadow(
-          color: (widget.glowColor ?? context.colors.logoShadow)
-              .withOpacity(0.5),
+          color: (widget.glowColor ?? colors.logoShadow).withValues(alpha: 0.5),
           blurRadius: 24,
         ),
       ],
     );
 
-    final japanese = AppTypography.logoJapanese(size: size);
-
-    Widget baselineRow(List<Widget> children) =>
-        Row(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.baseline,
-          textBaseline: TextBaseline.alphabetic,
-          children: children,
-        );
-
-    final character = Stack(
-      children: [
-        Opacity(
-          opacity: 0,
-          child: Text(
-            'あ', style: japanese,
-          ),
-        ),
-        if (_kana)
-          Transform.translate(
-            offset: Offset(0, size * 0.09),
-            child: ShaderMask(
-              blendMode: BlendMode.srcIn,
-              shaderCallback: colors.gradTextCyan.createShader,
-              child: Text('あ', style: japanese),
-            ),
-          )
-        else
-          Text('a', style: latin)
-      ],
-    );
-    final changingPart = baselineRow([
-      Text('ig', style: latin),
-      character,
-    ]);
+    final japaneseStyle = AppTypography.logoJapanese(size: size);
 
     return GestureDetector(
-      onTap: () => _swap(!_kana),
+      onTap: _handleTap,
       behavior: HitTestBehavior.opaque,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
@@ -133,21 +109,56 @@ class _LogoState extends State<Logo> with SingleTickerProviderStateMixin {
           label: 'eiga',
           button: true,
           excludeSemantics: true,
-          child: baselineRow([
-            Text('e', style: latin),
-            AnimatedBuilder(
-              animation: _controller,
-              child: changingPart,
-              builder: (context, child) =>
-                  Opacity(
-                    opacity: 1 - _controller.value,
-                    child: Transform.translate(
-                      offset: Offset(0, -size * 0.35 * _controller.value),
-                      child: child,
-                    ),
-                  ),
-            ),
-          ]),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            crossAxisAlignment: CrossAxisAlignment.baseline,
+            textBaseline: TextBaseline.alphabetic,
+            children: [
+              Text('eig', style: latinStyle),
+              AnimatedBuilder(
+                animation: _controller,
+                builder: (context, _) {
+                  final val = _controller.value;
+                  final latinOpacity = (1.0 - val * 1.8).clamp(0.0, 1.0);
+                  final kanaOpacity = ((val - 0.2) * 1.8).clamp(0.0, 1.0);
+
+                  final latinOffset = Offset(0, -size * 0.2 * val);
+                  final kanaOffset =
+                      Offset(0, size * 0.2 * (1.0 - val) + size * 0.09);
+
+                  return Stack(
+                    alignment: Alignment.centerLeft,
+                    clipBehavior: Clip.none,
+                    children: [
+                      Opacity(
+                        opacity: 0,
+                        child: Text('あ', style: japaneseStyle),
+                      ),
+                      Transform.translate(
+                        offset: latinOffset,
+                        child: Opacity(
+                          opacity: latinOpacity,
+                          child: Text('a', style: latinStyle),
+                        ),
+                      ),
+                      Transform.translate(
+                        offset: kanaOffset,
+                        child: Opacity(
+                          opacity: kanaOpacity,
+                          child: Text(
+                            'あ',
+                            style: japaneseStyle.copyWith(
+                              color: colors.auroraBlobSky,
+                            ),
+                          ),
+                        ),
+                      ),
+                    ],
+                  );
+                },
+              ),
+            ],
+          ),
         ),
       ),
     );

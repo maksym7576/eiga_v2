@@ -35,7 +35,6 @@ const Map<String, String> enTranslations = {
   'jumaku_desc': 'Specialized native parser and tokenizer for Japanese.',
   'required_tag': 'Required',
   'recommended_tag': 'Recommended',
-  // Gemini Key Screen translations
   'gemini_api_key_title': 'Gemini API Key',
   'gemini_api_key_desc': 'Real-time Japanese translation & insights',
   'gemini_free_note': 'Generous Free Tier: Full access with high-speed models, up to 15 requests/min. 100% free with no credit card required.',
@@ -46,7 +45,6 @@ const Map<String, String> enTranslations = {
   'gemini_step_3_title': 'Click "Get API key" in the left menu',
   'gemini_step_4_title': 'Click "Create API key"',
   'gemini_step_4_sub': 'Choose or create a project, then copy the key',
-  // Jimaku Key Screen translations
   'jimaku_key_title': 'Jimaku Key',
   'jimaku_key_desc': 'Auto-search for Japanese subtitles',
   'jimaku_free_note': 'Developer Access: You must have an API token to use the features. 100% free with no credit card required.',
@@ -106,4 +104,6 @@ const Map<String, String> enTranslations = {
   'pos_verb': 'Verb',
   'pos_noun': 'Noun',
   'pos_adjective': 'Adjective',
+  'sync_needed': 'Sync needed',
+  'up_to_date': 'Up to date',
 };

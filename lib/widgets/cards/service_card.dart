@@ -66,15 +66,9 @@ class _ServiceCardState extends State<ServiceCard> {
           transformAlignment: Alignment.center,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            gradient: isSelected
-                ? LinearGradient(
-                    colors: [
-                      colors.auroraBlobPurple.withValues(alpha: 0.85),
-                      colors.auroraBlobIndigo.withValues(alpha: 0.85),
-                    ],
-                  )
-                : null,
-            color: isSelected ? null : (_hover ? hoverSurface : colors.surfaceGlass),
+            color: isSelected
+                ? colors.auroraBlobPurple
+                : (_hover ? hoverSurface : colors.surfaceGlass),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
               color: isSelected
@@ -193,17 +187,7 @@ class _IconBox extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
-          gradient: isSelected
-              ? LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [
-                    colors.auroraBlobBlue,
-                    colors.auroraBlobPurple,
-                  ],
-                )
-              : null,
-          color: isSelected ? null : Colors.white.withValues(alpha: 0.10),
+          color: isSelected ? colors.auroraBlobBlue : Colors.white.withValues(alpha: 0.10),
           border: isSelected
               ? Border.all(color: Colors.white.withValues(alpha: 0.4))
               : Border.all(color: Colors.white.withValues(alpha: 0.15)),

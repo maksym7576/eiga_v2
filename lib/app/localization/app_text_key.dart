@@ -108,7 +108,9 @@ enum AppTextKey {
   meaning_here('meaning_here'),
   pos_verb('pos_verb'),
   pos_noun('pos_noun'),
-  pos_adjective('pos_adjective');
+  pos_adjective('pos_adjective'),
+  sync_needed('sync_needed'),
+  up_to_date('up_to_date');
 
   final String key;
   const AppTextKey(this.key);

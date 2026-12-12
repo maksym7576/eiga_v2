@@ -1,31 +1,29 @@
-
-
+import 'package:eiga_v2/widgets/buttons/language_profile_button.dart';
+import 'package:eiga_v2/widgets/buttons/settings_button.dart';
+import 'package:eiga_v2/widgets/buttons/sync_button.dart';
 import 'package:eiga_v2/widgets/logo/logo.dart';
-import 'package:flutter/cupertino.dart';
+import 'package:flutter/material.dart';
+import 'package:hooks_riverpod/hooks_riverpod.dart';
 
-class AppBarMain extends StatelessWidget implements PreferredSizeWidget {
+class AppBarMain extends ConsumerWidget implements PreferredSizeWidget {
   const AppBarMain({
     super.key,
-    // required this.profi
-    // required this.t,
-    // this.needsSync = false,
-    // this.onSync,
+    this.needsSync = false,
+    this.onSync,
     this.onSettings,
-    // this.on
-});
+    this.onAddProfile,
+  });
 
-  // final LanguageProfileService profileService;
-  // final String Function(String key) t;
-  // final bool needsSync;
-  // final Future<void> Function()? onSync;
+  final bool needsSync;
+  final Future<void> Function()? onSync;
   final VoidCallback? onSettings;
-  // final ValueChanged<LanguageProfile>
+  final VoidCallback? onAddProfile;
 
   @override
   Size get preferredSize => const Size.fromHeight(64);
 
   @override
-  Widget build(BuildContext context) {
+  Widget build(BuildContext context, WidgetRef ref) {
     return SafeArea(
       bottom: false,
       child: SizedBox(
@@ -35,7 +33,17 @@ class AppBarMain extends StatelessWidget implements PreferredSizeWidget {
           child: Row(
             children: [
               const Logo(size: 28),
-              const Spacer()
+              const Spacer(),
+              LanguageProfileButton(onAddProfile: onAddProfile),
+              const SizedBox(width: 6),
+              SyncButton(
+                needsSync: needsSync,
+                onSync: onSync,
+              ),
+              const SizedBox(width: 6),
+              SettingsButton(
+                onPressed: onSettings,
+              ),
             ],
           ),
         ),

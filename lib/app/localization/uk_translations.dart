@@ -35,7 +35,6 @@ const Map<String, String> ukTranslations = {
   'jumaku_desc': 'Спеціалізований рідний парсер та токенізатор для японської.',
   'required_tag': 'Обов’язково',
   'recommended_tag': 'Рекомендовано',
-  // Gemini Key Screen translations
   'gemini_api_key_title': 'Gemini API Ключ',
   'gemini_api_key_desc': 'Переклад та аналіз японської в реальному часі',
   'gemini_free_note': 'Щедрих безкоштовний ліміт: повний доступ до високошвидкісних моделей, до 15 запитів/хв. 100% безкоштовно, кредитна картка не потрібна.',
@@ -46,7 +45,6 @@ const Map<String, String> ukTranslations = {
   'gemini_step_3_title': 'Натисніть "Get API key" у лівому меню',
   'gemini_step_4_title': 'Натисніть "Create API key"',
   'gemini_step_4_sub': 'Виберіть або створіть проєкт, а потім скопіюйте ключ',
-  // Jimaku Key Screen translations
   'jimaku_key_title': 'Jimaku Ключ',
   'jimaku_key_desc': 'Автопошук японських субтитрів',
   'jimaku_free_note': 'Доступ розробника: необхідний API токен для використання функцій. 100% безкоштовно.',
@@ -106,4 +104,6 @@ const Map<String, String> ukTranslations = {
   'pos_verb': 'дієслово',
   'pos_noun': 'іменник',
   'pos_adjective': 'прикметник',
+  'sync_needed': 'Потрібна синхронізація',
+  'up_to_date': 'Синхронізовано',
 };

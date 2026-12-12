@@ -107,59 +107,45 @@ class CreateProfileSubScreen extends HookConsumerWidget {
                     ),
                     const SizedBox(height: 16),
                     Expanded(
-                      child: ShaderMask(
-                        blendMode: BlendMode.dstIn,
-                        shaderCallback: (rect) => const LinearGradient(
-                          begin: Alignment.topCenter,
-                          end: Alignment.bottomCenter,
-                          colors: [
-                            Colors.transparent,
-                            Colors.black,
-                            Colors.black,
-                            Colors.transparent,
-                          ],
-                          stops: [0.0, 0.03, 0.93, 1.0],
-                        ).createShader(rect),
-                        child: ListView.separated(
-                          key: ValueKey(slot.value),
-                          padding: const EdgeInsets.symmetric(vertical: 8),
-                          itemCount: items.length,
-                          separatorBuilder: (_, _) => const SizedBox(height: 10),
-                          itemBuilder: (context, index) {
-                            final item = items[index];
-                            final isActive =
-                                activeCode.toLowerCase() == item.code.toLowerCase();
-                            final isInOtherSlot = otherCode.isNotEmpty &&
-                                otherCode.toLowerCase() == item.code.toLowerCase();
+                      child: ListView.separated(
+                        key: ValueKey(slot.value),
+                        padding: const EdgeInsets.symmetric(vertical: 8),
+                        itemCount: items.length,
+                        separatorBuilder: (_, index) => const SizedBox(height: 10),
+                        itemBuilder: (context, index) {
+                          final item = items[index];
+                          final isActive =
+                              activeCode.toLowerCase() == item.code.toLowerCase();
+                          final isInOtherSlot = otherCode.isNotEmpty &&
+                              otherCode.toLowerCase() == item.code.toLowerCase();
 
-                            String? caption;
-                            if (isInOtherSlot) {
-                              if (canSwap) {
-                                caption = ref.text(
-                                  isOriginalSlot
-                                      ? AppTextKey.swap_with_translation
-                                      : AppTextKey.swap_with_original,
-                                );
-                              } else {
-                                caption = ref.text(
-                                  isOriginalSlot
-                                      ? AppTextKey.used_as_translation
-                                      : AppTextKey.used_as_original,
-                                );
-                              }
+                          String? caption;
+                          if (isInOtherSlot) {
+                            if (canSwap) {
+                              caption = ref.text(
+                                isOriginalSlot
+                                    ? AppTextKey.swap_with_translation
+                                    : AppTextKey.swap_with_original,
+                              );
+                            } else {
+                              caption = ref.text(
+                                isOriginalSlot
+                                    ? AppTextKey.used_as_translation
+                                    : AppTextKey.used_as_original,
+                              );
                             }
+                          }
 
-                            return LanguageLocalizationCard(
-                              item: item,
-                              isActive: isActive,
-                              isSwapTarget: isInOtherSlot && canSwap,
-                              caption: caption,
-                              onTap: () => ref
-                                  .read(profileDraftProvider.notifier)
-                                  .select(slot.value, item.code, canSwap: canSwap),
-                            );
-                          },
-                        ),
+                          return LanguageLocalizationCard(
+                            item: item,
+                            isActive: isActive,
+                            isSwapTarget: isInOtherSlot && canSwap,
+                            caption: caption,
+                            onTap: () => ref
+                                .read(profileDraftProvider.notifier)
+                                .select(slot.value, item.code, canSwap: canSwap),
+                          );
+                        },
                       ),
                     ),
                   ],
@@ -251,14 +237,7 @@ class _LanguagePairSwitcher extends StatelessWidget {
                 width: tabWidth,
                 child: Container(
                   decoration: BoxDecoration(
-                    gradient: LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [
-                        colors.auroraBlobPurple.withValues(alpha: 0.9),
-                        colors.auroraBlobBlue.withValues(alpha: 0.9),
-                      ],
-                    ),
+                    color: colors.auroraBlobPurple,
                     borderRadius: BorderRadius.circular(12),
                     border: Border.all(
                       color: const Color.fromRGBO(196, 181, 253, 0.6),
