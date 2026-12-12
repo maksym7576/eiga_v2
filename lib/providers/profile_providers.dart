@@ -1,3 +1,8 @@
+import 'dart:convert';
+import 'package:eiga_v2/providers/service_providers.dart';
+import 'package:eiga_v2/services/app_storage_service.dart';
+import 'package:eiga_v2/services/database/database_service.dart';
+import 'package:flutter/foundation.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 enum LangSlot { original, translation }
@@ -53,7 +58,7 @@ class ProfileDraftNotifier extends Notifier<ProfileDraft> {
       if (state.originalCode.toLowerCase() == normalized) {
         state = state.copyWith(
           translationCode: code,
-          originalCode: canSwap ? state.translationCode : '',
+          originalCode: canSwap ? state.originalCode : '',
         );
       } else {
         state = state.copyWith(translationCode: code);
@@ -116,11 +121,44 @@ class LanguageProfile {
       lastOpenedAt: lastOpenedAt ?? this.lastOpenedAt,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'originalCode': originalCode,
+        'translationCode': translationCode,
+        'processingEngineId': processingEngineId,
+        'isActive': isActive,
+        'lastOpenedAt': lastOpenedAt?.toIso8601String(),
+      };
+
+  factory LanguageProfile.fromJson(Map<String, dynamic> json) => LanguageProfile(
+        id: json['id'] as String,
+        originalCode: json['originalCode'] as String,
+        translationCode: json['translationCode'] as String,
+        processingEngineId: json['processingEngineId'] as String? ?? 'gemini',
+        isActive: json['isActive'] as bool? ?? false,
+        lastOpenedAt: json['lastOpenedAt'] != null
+            ? DateTime.tryParse(json['lastOpenedAt'] as String)
+            : null,
+      );
 }
 
 class LanguageProfilesNotifier extends Notifier<List<LanguageProfile>> {
+  static const String _storageKey = 'saved_language_profiles';
+
+  AppStorageService get _storage => ref.read(appStorageServiceProvider);
+
   @override
   List<LanguageProfile> build() {
+    try {
+      final list = _storage.getStringList(_storageKey);
+      if (list != null && list.isNotEmpty) {
+        return list
+            .map((e) => LanguageProfile.fromJson(jsonDecode(e) as Map<String, dynamic>))
+            .toList();
+      }
+    } catch (_) {}
+
     return const [
       LanguageProfile(
         id: 'default_ja_uk',
@@ -132,14 +170,23 @@ class LanguageProfilesNotifier extends Notifier<List<LanguageProfile>> {
     ];
   }
 
+  void _save(List<LanguageProfile> profiles) {
+    state = profiles;
+    try {
+      final list = profiles.map((p) => jsonEncode(p.toJson())).toList();
+      _storage.setStringList(_storageKey, list);
+    } catch (_) {}
+  }
+
   void activateProfile(String id) {
-    state = [
+    final updated = [
       for (final profile in state)
         profile.copyWith(
           isActive: profile.id == id,
           lastOpenedAt: profile.id == id ? DateTime.now() : profile.lastOpenedAt,
         ),
     ];
+    _save(updated);
   }
 
   void addProfile(LanguageProfile profile) {
@@ -147,15 +194,39 @@ class LanguageProfilesNotifier extends Notifier<List<LanguageProfile>> {
       for (final p in state) p.copyWith(isActive: false),
       profile.copyWith(isActive: true, lastOpenedAt: DateTime.now()),
     ];
-    state = updated;
+    _save(updated);
+  }
+
+  Future<void> createProfile({
+    required String originalCode,
+    required String translationCode,
+    String processingEngineId = 'gemini',
+  }) async {
+    final newId = 'profile_${originalCode}_${translationCode}_${DateTime.now().millisecondsSinceEpoch}';
+
+    try {
+      await DatabaseService.openIsarDatabase(dbName: newId);
+    } catch (e) {
+      debugPrint('Failed to create Isar database for profile $newId: $e');
+    }
+
+    final newProfile = LanguageProfile(
+      id: newId,
+      originalCode: originalCode,
+      translationCode: translationCode,
+      processingEngineId: processingEngineId,
+      isActive: true,
+      lastOpenedAt: DateTime.now(),
+    );
+    addProfile(newProfile);
   }
 
   void deleteProfile(String id) {
-    final remaining = state.where((p) => p.id != id).toList();
+    var remaining = state.where((p) => p.id != id).toList();
     if (remaining.isNotEmpty && !remaining.any((p) => p.isActive)) {
       remaining[0] = remaining[0].copyWith(isActive: true);
     }
-    state = remaining;
+    _save(remaining);
   }
 }
 

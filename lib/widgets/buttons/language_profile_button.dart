@@ -3,17 +3,14 @@ import 'package:eiga_v2/app/localization/app_text_key.dart';
 import 'package:eiga_v2/app/theme/colors.dart';
 import 'package:eiga_v2/providers/global_providers.dart';
 import 'package:eiga_v2/providers/profile_providers.dart';
+import 'package:eiga_v2/widgets/dialogs/create_profile_dialog.dart';
+import 'package:eiga_v2/widgets/dialogs/delete_profile_dialog.dart';
 import 'package:eiga_v2/widgets/profile/language_profiles_popover.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 
 class LanguageProfileButton extends ConsumerStatefulWidget {
-  const LanguageProfileButton({
-    super.key,
-    this.onAddProfile,
-  });
-
-  final VoidCallback? onAddProfile;
+  const LanguageProfileButton({super.key});
 
   @override
   ConsumerState<LanguageProfileButton> createState() =>
@@ -33,14 +30,29 @@ class _LanguageProfileButtonState extends ConsumerState<LanguageProfileButton> {
     _close();
   }
 
-  void _delete(LanguageProfile profile) {
-    ref.read(languageProfilesProvider.notifier).deleteProfile(profile.id);
+  Future<void> _delete(LanguageProfile profile) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => DeleteProfileDialog(profileLabel: profile.label),
+    );
+    if (confirmed == true) {
+      ref.read(languageProfilesProvider.notifier).deleteProfile(profile.id);
+    }
   }
 
-  void _handleAdd() {
+  Future<void> _handleAdd() async {
     _close();
-    if (widget.onAddProfile != null) {
-      widget.onAddProfile!();
+    final result = await showDialog<Map<String, String>>(
+      context: context,
+      builder: (ctx) => const CreateProfileDialog(),
+    );
+
+    if (result != null) {
+      ref.read(languageProfilesProvider.notifier).createProfile(
+            originalCode: result['original']!,
+            translationCode: result['translation']!,
+            processingEngineId: result['engine'] ?? 'gemini',
+          );
     }
   }
 

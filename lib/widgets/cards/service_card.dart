@@ -12,7 +12,6 @@ class ServiceCard extends StatefulWidget {
     required this.subtitle,
     required this.tag,
     this.tagStyle = ServiceTagStyle.neutral,
-    this.isSelected = false,
     this.hasToken = false,
     this.onTap,
   });
@@ -22,7 +21,6 @@ class ServiceCard extends StatefulWidget {
   final String subtitle;
   final String tag;
   final ServiceTagStyle tagStyle;
-  final bool isSelected;
   final bool hasToken;
   final VoidCallback? onTap;
 
@@ -37,7 +35,7 @@ class _ServiceCardState extends State<ServiceCard> {
   @override
   Widget build(BuildContext context) {
     final colors = context.colors;
-    final isSelected = widget.isSelected;
+    final hasToken = widget.hasToken;
 
     final hoverSurface = const Color.fromRGBO(24, 18, 55, 0.85);
     final scaleFactor = _pressed ? 0.98 : 1.0;
@@ -66,13 +64,13 @@ class _ServiceCardState extends State<ServiceCard> {
           transformAlignment: Alignment.center,
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
-            color: isSelected
-                ? colors.auroraBlobPurple
+            color: hasToken
+                ? colors.auroraBlobPurple.withValues(alpha: 0.35)
                 : (_hover ? hoverSurface : colors.surfaceGlass),
             borderRadius: BorderRadius.circular(20),
             border: Border.all(
-              color: isSelected
-                  ? colors.logoShadow
+              color: hasToken
+                  ? colors.auroraBlobSky
                   : (_hover
                       ? Colors.white.withValues(alpha: 0.35)
                       : colors.borderStrong),
@@ -80,20 +78,20 @@ class _ServiceCardState extends State<ServiceCard> {
             ),
             boxShadow: [
               BoxShadow(
-                color: isSelected
-                    ? colors.auroraBlobPurple.withValues(alpha: 0.45)
+                color: hasToken
+                    ? colors.auroraBlobSky.withValues(alpha: 0.25)
                     : (_hover
                         ? Colors.black.withValues(alpha: 0.35)
                         : Colors.black.withValues(alpha: 0.2)),
-                blurRadius: isSelected ? 24 : (_hover ? 20 : 12),
-                offset: Offset(0, isSelected ? 8 : (_hover ? 6 : 4)),
+                blurRadius: hasToken ? 20 : (_hover ? 20 : 12),
+                offset: Offset(0, hasToken ? 5 : (_hover ? 6 : 4)),
               ),
             ],
           ),
           child: Row(
             children: [
               _IconBox(
-                isSelected: isSelected,
+                hasToken: hasToken,
                 hover: _hover,
                 child: widget.icon,
               ),
@@ -117,7 +115,7 @@ class _ServiceCardState extends State<ServiceCard> {
                       widget.subtitle,
                       style: TextStyle(
                         fontSize: 13,
-                        color: Colors.white.withValues(alpha: isSelected ? 0.80 : 0.65),
+                        color: Colors.white.withValues(alpha: 0.65),
                         height: 1.3,
                       ),
                     ),
@@ -125,35 +123,36 @@ class _ServiceCardState extends State<ServiceCard> {
                     _TagPill(
                       text: widget.tag,
                       style: widget.tagStyle,
-                      isSelected: isSelected,
+                      hasToken: hasToken,
                     ),
                   ],
                 ),
               ),
               const SizedBox(width: 12),
               Container(
-                width: 20,
-                height: 20,
+                width: 26,
+                height: 26,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
+                  color: hasToken ? Colors.greenAccent : Colors.white.withValues(alpha: 0.08),
                   border: Border.all(
-                    color: isSelected ? Colors.white : Colors.white.withValues(alpha: 0.35),
-                    width: 2,
+                    color: hasToken ? Colors.greenAccent : Colors.white.withValues(alpha: 0.25),
+                    width: 1.5,
                   ),
-                  color: isSelected ? Colors.white : Colors.transparent,
                 ),
-                child: isSelected
-                    ? Center(
-                        child: Container(
-                          width: 8,
-                          height: 8,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            color: colors.auroraBlobPurple,
-                          ),
+                child: hasToken
+                    ? const Center(
+                        child: Icon(
+                          Icons.check_rounded,
+                          size: 16,
+                          color: Colors.black87,
                         ),
                       )
-                    : null,
+                    : Icon(
+                        Icons.chevron_right_rounded,
+                        size: 16,
+                        color: Colors.white.withValues(alpha: 0.5),
+                      ),
               ),
             ],
           ),
@@ -165,12 +164,12 @@ class _ServiceCardState extends State<ServiceCard> {
 
 class _IconBox extends StatelessWidget {
   const _IconBox({
-    required this.isSelected,
+    required this.hasToken,
     required this.hover,
     required this.child,
   });
 
-  final bool isSelected;
+  final bool hasToken;
   final bool hover;
   final Widget child;
 
@@ -187,9 +186,9 @@ class _IconBox extends StatelessWidget {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(14),
-          color: isSelected ? colors.auroraBlobBlue : Colors.white.withValues(alpha: 0.10),
-          border: isSelected
-              ? Border.all(color: Colors.white.withValues(alpha: 0.4))
+          color: hasToken ? colors.auroraBlobSky.withValues(alpha: 0.3) : Colors.white.withValues(alpha: 0.10),
+          border: hasToken
+              ? Border.all(color: colors.auroraBlobSky)
               : Border.all(color: Colors.white.withValues(alpha: 0.15)),
         ),
         child: child,
@@ -202,31 +201,31 @@ class _TagPill extends StatelessWidget {
   const _TagPill({
     required this.text,
     required this.style,
-    required this.isSelected,
+    required this.hasToken,
   });
 
   final String text;
   final ServiceTagStyle style;
-  final bool isSelected;
+  final bool hasToken;
 
   @override
   Widget build(BuildContext context) {
     final isAccent = style == ServiceTagStyle.accent;
 
-    final Color bg = isSelected
-        ? Colors.white.withValues(alpha: 0.25)
+    final Color bg = hasToken
+        ? Colors.greenAccent.withValues(alpha: 0.2)
         : (isAccent
             ? const Color(0xFF67E8F9).withValues(alpha: 0.15)
             : Colors.white.withValues(alpha: 0.12));
 
-    final Color border = isSelected
-        ? Colors.white.withValues(alpha: 0.4)
+    final Color border = hasToken
+        ? Colors.greenAccent.withValues(alpha: 0.5)
         : (isAccent
             ? const Color(0xFF67E8F9).withValues(alpha: 0.4)
             : Colors.white.withValues(alpha: 0.20));
 
-    final Color fg = isSelected
-        ? Colors.white
+    final Color fg = hasToken
+        ? Colors.greenAccent
         : (isAccent ? const Color(0xFF67E8F9) : Colors.white.withValues(alpha: 0.9));
 
     return Container(

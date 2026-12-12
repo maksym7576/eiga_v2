@@ -1,3 +1,4 @@
+import 'package:eiga_v2/providers/service_providers.dart';
 import 'package:flutter/material.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
 import 'service_card.dart';
@@ -8,20 +9,21 @@ class JimakuCard extends ConsumerWidget {
     required this.title,
     required this.subtitle,
     required this.tag,
-    this.isSelected = false,
     this.onTap,
   });
 
   final String title;
   final String subtitle;
   final String tag;
-  final bool isSelected;
   final VoidCallback? onTap;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    final hasTokenAsync = ref.watch(hasTokenProvider('jimaku'));
+    final hasToken = hasTokenAsync.asData?.value ?? false;
+
     return ServiceCard(
-      isSelected: isSelected,
+      hasToken: hasToken,
       title: title,
       subtitle: subtitle,
       tag: tag,

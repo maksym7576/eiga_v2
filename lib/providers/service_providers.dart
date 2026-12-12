@@ -1,17 +1,17 @@
 import 'package:eiga_v2/data/repositories/api_token_repository.dart';
 import 'package:eiga_v2/services/api_token_service.dart';
 import 'package:eiga_v2/services/app_config_service.dart';
+import 'package:eiga_v2/services/app_storage_service.dart';
 import 'package:eiga_v2/services/language_service.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 
-final sharedPreferencesProvider = Provider<SharedPreferences>((ref) {
-  throw UnimplementedError('Fail to initialize shared preferences');
+final appStorageServiceProvider = Provider<AppStorageService>((ref) {
+  throw UnimplementedError('Fail to initialize app storage service');
 });
 
 final appConfigServiceProvider = Provider<AppConfigService>((ref) {
-  final prefs = ref.watch(sharedPreferencesProvider);
-  return AppConfigService(prefs);
+  final storage = ref.watch(appStorageServiceProvider);
+  return AppConfigService(storage);
 });
 
 final languageServiceProvider = Provider<LanguageService>((ref) {

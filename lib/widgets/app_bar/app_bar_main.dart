@@ -11,13 +11,11 @@ class AppBarMain extends ConsumerWidget implements PreferredSizeWidget {
     this.needsSync = false,
     this.onSync,
     this.onSettings,
-    this.onAddProfile,
   });
 
   final bool needsSync;
   final Future<void> Function()? onSync;
   final VoidCallback? onSettings;
-  final VoidCallback? onAddProfile;
 
   @override
   Size get preferredSize => const Size.fromHeight(64);
@@ -34,7 +32,7 @@ class AppBarMain extends ConsumerWidget implements PreferredSizeWidget {
             children: [
               const Logo(size: 28),
               const Spacer(),
-              LanguageProfileButton(onAddProfile: onAddProfile),
+              const LanguageProfileButton(),
               const SizedBox(width: 6),
               SyncButton(
                 needsSync: needsSync,

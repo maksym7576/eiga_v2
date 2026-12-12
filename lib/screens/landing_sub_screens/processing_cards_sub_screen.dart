@@ -3,6 +3,8 @@ import 'package:eiga_v2/app/theme/colors.dart';
 import 'package:eiga_v2/providers/global_providers.dart';
 import 'package:eiga_v2/providers/profile_providers.dart';
 import 'package:eiga_v2/providers/service_providers.dart';
+import 'package:eiga_v2/screens/settings_sub_screens/gemini_key_screen.dart';
+import 'package:eiga_v2/screens/settings_sub_screens/jimaku_key_screen.dart';
 import 'package:eiga_v2/widgets/buttons/primary_button.dart';
 import 'package:eiga_v2/widgets/cards/gemini_card.dart';
 import 'package:eiga_v2/widgets/cards/jimaku_card.dart';
@@ -28,30 +30,6 @@ class ProcessingCardsSubScreen extends HookConsumerWidget {
     final activeCards = useMemoized(() {
       return languageService.getProcessingCardsForLanguage(draft.originalCode);
     }, [languageService, draft.originalCode]);
-
-    final selectedCardId = useState<String?>(
-      draft.processingEngineId.isNotEmpty
-          ? draft.processingEngineId
-          : (activeCards.isNotEmpty ? activeCards.first.id : null),
-    );
-
-    useEffect(() {
-      if (activeCards.isNotEmpty) {
-        final currentId = selectedCardId.value;
-        if (currentId == null || !activeCards.any((c) => c.id == currentId)) {
-          final firstId = activeCards.first.id;
-          selectedCardId.value = firstId;
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            ref.read(profileDraftProvider.notifier).selectEngine(firstId);
-          });
-        } else if (draft.processingEngineId != currentId) {
-          WidgetsBinding.instance.addPostFrameCallback((_) {
-            ref.read(profileDraftProvider.notifier).selectEngine(currentId);
-          });
-        }
-      }
-      return null;
-    }, [activeCards]);
 
     return SafeArea(
       child: Column(
@@ -95,11 +73,15 @@ class ProcessingCardsSubScreen extends HookConsumerWidget {
                         separatorBuilder: (_, index) => const SizedBox(height: 12),
                         itemBuilder: (context, index) {
                           final card = activeCards[index];
-                          final isSelected = selectedCardId.value == card.id;
 
                           void handleTap() {
-                            selectedCardId.value = card.id;
                             ref.read(profileDraftProvider.notifier).selectEngine(card.id);
+
+                            if (card.designVariant == 'gemini') {
+                              Navigator.push(context, GeminiKeyScreen.route());
+                            } else {
+                              Navigator.push(context, JimakuKeyScreen.route());
+                            }
                           }
 
                           if (card.designVariant == 'gemini') {
@@ -107,7 +89,6 @@ class ProcessingCardsSubScreen extends HookConsumerWidget {
                               title: ref.text(card.titleKey),
                               subtitle: ref.text(card.descriptionKey),
                               tag: ref.text(card.tagKey),
-                              isSelected: isSelected,
                               onTap: handleTap,
                             );
                           } else {
@@ -115,7 +96,6 @@ class ProcessingCardsSubScreen extends HookConsumerWidget {
                               title: ref.text(card.titleKey),
                               subtitle: ref.text(card.descriptionKey),
                               tag: ref.text(card.tagKey),
-                              isSelected: isSelected,
                               onTap: handleTap,
                             );
                           }
@@ -145,7 +125,7 @@ class ProcessingCardsSubScreen extends HookConsumerWidget {
                   Expanded(
                     child: PrimaryButton(
                       text: ref.text(AppTextKey.finish_button),
-                      onPressed: draft.processingEngineId.isNotEmpty ? onNext : null,
+                      onPressed: onNext,
                       icon: Icons.check_rounded,
                     ),
                   ),
