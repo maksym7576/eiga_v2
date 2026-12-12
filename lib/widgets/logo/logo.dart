@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:eiga_v2/app/app_timings.dart';
 import 'package:eiga_v2/app/theme/app_typography.dart';
 import 'package:eiga_v2/app/theme/colors.dart';
 import 'package:flutter/cupertino.dart';
@@ -8,8 +9,8 @@ class Logo extends StatefulWidget {
   const Logo({
     super.key,
     this.size = 28.0,
-    this.firstSwapDelay = const Duration(seconds: 5),
-    this.swapInterval = const Duration(seconds: 30),
+    this.firstSwapDelay = AppTimings.logoFirstAutoSwap,
+    this.swapInterval = AppTimings.logoAutoSwapInterval,
     this.glowColor,
   });
 
@@ -25,7 +26,7 @@ class Logo extends StatefulWidget {
 class _LogoState extends State<Logo> with SingleTickerProviderStateMixin {
   late final AnimationController _controller = AnimationController(
     vsync: this,
-    duration: const Duration(milliseconds: 250),
+    duration: AppTimings.logoTapSwap,
   );
 
   Timer? _first;
@@ -47,6 +48,7 @@ class _LogoState extends State<Logo> with SingleTickerProviderStateMixin {
   void dispose() {
     _first?.cancel();
     _periodic?.cancel();
+    _controller.dispose();
     super.dispose();
   }
 

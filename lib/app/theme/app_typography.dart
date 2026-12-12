@@ -8,12 +8,27 @@ class AppTypography {
   static const String fontSans = 'Plus Jakarta Sans';
   static const String fontJp = 'M PLUS Rounded 1c';
 
+  static final TextStyle display = TextStyle(
+    fontFamily: fontSans,
+    fontSize: 72,
+    fontWeight: FontWeight.w800,
+    color: AppColors().textPrimary,
+    letterSpacing: -1.5,
+  );
+
   static final TextStyle logo = TextStyle(
     fontFamily: fontSans,
     fontSize: 36,
     fontWeight: FontWeight.w800,
     color: AppColors().textPrimary,
     letterSpacing: -1.0,
+  );
+
+  static final TextStyle subtitle = TextStyle(
+    fontFamily: fontSans,
+    fontSize: 16,
+    fontWeight: FontWeight.w600,
+    color: AppColors().textPrimary.withValues(alpha: 0.75),
   );
 
   static TextStyle logoJapanese({required double size}) =>
@@ -25,5 +40,4 @@ class AppTypography {
         color: AppColors().textPrimary,
         letterSpacing: 0,
       );
-
 }

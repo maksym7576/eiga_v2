@@ -2,7 +2,7 @@
 
 import 'dart:math' as math;
 
-import 'package:flutter/cupertino.dart';
+import 'package:eiga_v2/app/app_timings.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 
@@ -14,7 +14,7 @@ class AuroraBackground extends HookWidget {
 
   @override
   Widget build(BuildContext context) {
-    final controller = useAnimationController(duration: const Duration(seconds: 22));
+    final controller = useAnimationController(duration: AppTimings.auroraCycle);
     useEffect(() {
       controller.repeat();
       return null;

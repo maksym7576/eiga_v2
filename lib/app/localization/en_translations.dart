@@ -24,6 +24,8 @@ const Map<String, String> enTranslations = {
   'translation': 'Translation',
   'used_as_original': 'Used as original',
   'used_as_translation': 'Used as translation',
+  'swap_with_original': 'Tap to swap with Original',
+  'swap_with_translation': 'Tap to swap with Translation',
   'select': 'Select',
   'processing_models_title': 'Processing engine',
   'processing_models_subtitle': 'Choose the subtitle processing engine for your profile.',

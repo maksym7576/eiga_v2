@@ -24,6 +24,8 @@ const Map<String, String> ukTranslations = {
   'translation': 'Переклад',
   'used_as_original': 'Використовується як оригінал',
   'used_as_translation': 'Використовується як переклад',
+  'swap_with_original': 'Натисніть, щоб поміняти з оригіналом',
+  'swap_with_translation': 'Натисніть, щоб поміняти з перекладом',
   'select': 'Обрати',
   'processing_models_title': 'Рушій обробки',
   'processing_models_subtitle': 'Оберіть рушій обробки субтитрів для вашого профілю.',
