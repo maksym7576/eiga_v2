@@ -5,7 +5,7 @@ class GradientText extends StatelessWidget {
     this.text, {
     super.key,
     required this.style,
-    required dynamic gradient,
+    required this.gradient,
     this.padding = EdgeInsets.zero,
     this.maxLines,
     this.softWrap,
@@ -14,6 +14,7 @@ class GradientText extends StatelessWidget {
 
   final String text;
   final TextStyle style;
+  final Gradient gradient;
   final EdgeInsetsGeometry padding;
   final int? maxLines;
   final bool? softWrap;
@@ -21,14 +22,18 @@ class GradientText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: padding,
-      child: Text(
-        text,
-        style: style.copyWith(color: Colors.cyanAccent),
-        maxLines: maxLines,
-        softWrap: softWrap,
-        textAlign: textAlign,
+    return ShaderMask(
+      blendMode: BlendMode.srcIn,
+      shaderCallback: gradient.createShader,
+      child: Padding(
+        padding: padding,
+        child: Text(
+          text,
+          style: style.copyWith(color: Colors.white),
+          maxLines: maxLines,
+          softWrap: softWrap,
+          textAlign: textAlign,
+        ),
       ),
     );
   }

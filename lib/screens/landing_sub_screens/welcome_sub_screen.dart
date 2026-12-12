@@ -1,10 +1,12 @@
 import 'package:eiga_v2/app/app_timings.dart';
 import 'package:eiga_v2/app/localization/app_text_key.dart';
+import 'package:eiga_v2/app/theme/app_gradients.dart';
 import 'package:eiga_v2/app/theme/app_typography.dart';
 import 'package:eiga_v2/providers/global_providers.dart';
 import 'package:eiga_v2/widgets/animation/blur_fade.dart';
 import 'package:eiga_v2/widgets/buttons/primary_button.dart';
 import 'package:eiga_v2/widgets/logo/eiga_logo_animation.dart';
+import 'package:eiga_v2/widgets/text/gradient_text.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_hooks/flutter_hooks.dart';
 import 'package:hooks_riverpod/hooks_riverpod.dart';
@@ -90,24 +92,21 @@ class WelcomeSubScreen extends HookConsumerWidget {
                               child: child!,
                             );
                           },
-                          child: Padding(
+                          child: GradientText(
+                            ref.text(AppTextKey.hello),
+                            gradient: AppGradients.textIcon,
+                            maxLines: 1,
+                            softWrap: false,
                             padding: EdgeInsets.symmetric(
                               vertical: fs * 0.2,
                               horizontal: fs * 0.06,
                             ),
-                            child: Text(
-                              ref.text(AppTextKey.hello),
-                              maxLines: 1,
-                              softWrap: false,
-                              textAlign: TextAlign.center,
-                              style: AppTypography.display.copyWith(
-                                fontSize: fs,
-                                fontWeight: FontWeight.w700,
-                                letterSpacing: -fs * 0.025,
-                                height: 1.0,
-                                color: Colors.cyanAccent,
-                                fontFamilyFallback: const [AppTypography.fontJp],
-                              ),
+                            style: AppTypography.display.copyWith(
+                              fontSize: fs,
+                              fontWeight: FontWeight.w700,
+                              letterSpacing: -fs * 0.025,
+                              height: 1.0,
+                              fontFamilyFallback: const [AppTypography.fontJp],
                             ),
                           ),
                         ),

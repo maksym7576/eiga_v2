@@ -1,9 +1,10 @@
 import 'dart:ui' as ui;
 
 import 'package:eiga_v2/app/app_timings.dart';
+import 'package:eiga_v2/app/theme/app_gradients.dart';
 import 'package:eiga_v2/app/theme/app_typography.dart';
-import 'package:eiga_v2/app/theme/colors.dart';
 import 'package:eiga_v2/widgets/animation/blur_fade.dart';
+import 'package:eiga_v2/widgets/text/gradient_text.dart';
 import 'package:flutter/material.dart';
 
 class EigaLogoAnimation extends StatelessWidget {
@@ -50,7 +51,6 @@ class EigaLogoAnimation extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final colors = context.colors;
     final fs = fontSize ?? (MediaQuery.sizeOf(context).width * 0.24).clamp(64.0, 128.0);
 
     final latinStyle = AppTypography.display.copyWith(
@@ -141,17 +141,21 @@ class EigaLogoAnimation extends StatelessWidget {
                     if (swapVal > 0)
                       ClipRect(
                         clipper: _WipeClipper(swapVal),
-                        child: Padding(
-                          padding: EdgeInsets.symmetric(vertical: fs * 0.2),
-                          child: Row(
-                            mainAxisSize: MainAxisSize.min,
-                            children: [
-                              for (final ch in letters)
-                                Text(
-                                  ch,
-                                  style: latinStyle.copyWith(color: colors.auroraBlobSky),
-                                ),
-                            ],
+                        child: ShaderMask(
+                          blendMode: BlendMode.srcIn,
+                          shaderCallback: AppGradients.textIcon.createShader,
+                          child: Padding(
+                            padding: EdgeInsets.symmetric(vertical: fs * 0.2),
+                            child: Row(
+                              mainAxisSize: MainAxisSize.min,
+                              children: [
+                                for (final ch in letters)
+                                  Text(
+                                    ch,
+                                    style: latinStyle.copyWith(color: Colors.white),
+                                  ),
+                              ],
+                            ),
                           ),
                         ),
                       ),
@@ -180,12 +184,11 @@ class EigaLogoAnimation extends StatelessWidget {
                         opacity: ((swapVal - 0.2) * 1.43).clamp(0.0, 1.0),
                         dy: (1.0 - swapVal) * fs * 0.4 + jpShift,
                         scale: 0.85 + (swapVal * 0.15),
-                        child: Padding(
+                        child: GradientText(
+                          'あ',
+                          style: jpStyle,
+                          gradient: AppGradients.textIcon,
                           padding: EdgeInsets.symmetric(vertical: fs * 0.2),
-                          child: Text(
-                            'あ',
-                            style: jpStyle.copyWith(color: colors.auroraBlobSky),
-                          ),
                         ),
                       ),
                     ],
